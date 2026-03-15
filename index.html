@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkFlow</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E1B14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WorkFlow">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#F0EDE8;--sur:#FFF;--sur2:#E8E5DF;--sur3:#ECEAE5;
+  --brd:rgba(0,0,0,0.08);--brd2:rgba(0,0,0,0.15);
+  --tx:#1C1A14;--tx2:#6A6758;--tx3:#A09D90;--acc:#1E1B14;
+  --rad:10px;--rads:6px;
+  --c1:#5B4FCF;--c1b:#EFEDFC;--c2:#B45309;--c2b:#FEF3C7;
+  --c3:#0369A1;--c3b:#E0F2FE;--c4:#047857;--c4b:#D1FAE5;
+  --cop:#7C3AED;--copb:#EDE9FE;--caf:#B45309;--cafb:#FEF3C7;
+  --cge:#065F46;--cgeb:#D1FAE5;--red:#B91C1C;--redb:#FEE2E2;
+  --amb:#92400E;--ambb:#FEF3C7;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* TOPBAR */
+.topbar{background:var(--acc);color:#fff;height:50px;display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;z-index:10;}
+.topbar-brand{font-size:15px;font-weight:700;white-space:nowrap;letter-spacing:-.3px;}
+.search-wrap{flex:1;max-width:520px;position:relative;}
+.search-wrap input{width:100%;height:36px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.22);border-radius:var(--rads);color:#fff;font-size:14px;padding:0 12px 0 36px;font-family:inherit;}
+.search-wrap input::placeholder{color:rgba(255,255,255,0.4);}
+.search-wrap input:focus{outline:none;background:rgba(255,255,255,0.2);}
+.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.38;pointer-events:none;}
+.topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.btn-top{background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:5px 12px;border-radius:var(--rads);font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn-top:hover{background:rgba(255,255,255,0.22);}
+.btn-top.accent{background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.35);font-weight:600;}
+
+/* NAV */
+.navtabs{background:var(--sur);border-bottom:1px solid var(--brd);display:flex;align-items:center;padding:0 16px;flex-shrink:0;}
+.navtab{padding:10px 16px;font-size:13px;cursor:pointer;border:none;background:none;color:var(--tx2);font-family:inherit;border-bottom:2px solid transparent;display:flex;align-items:center;gap:6px;}
+.navtab:hover{color:var(--tx);}
+.navtab.active{color:var(--acc);border-bottom-color:var(--acc);font-weight:600;}
+.nbdg{font-size:10px;background:var(--sur2);padding:1px 6px;border-radius:20px;color:var(--tx3);}
+.navtab.active .nbdg{background:var(--c1b);color:var(--c1);}
+
+/* FILTER BAR */
+.filterbar{background:var(--sur3);border-bottom:1px solid var(--brd);padding:0 16px;height:40px;display:flex;align-items:center;gap:6px;flex-shrink:0;overflow-x:auto;}
+.filter-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);white-space:nowrap;margin-right:2px;}
+.fchip{border:1px solid var(--brd2);background:none;border-radius:20px;padding:3px 10px;font-size:11px;cursor:pointer;color:var(--tx2);white-space:nowrap;font-family:inherit;}
+.fchip:hover,.fchip.on{background:var(--acc);color:#fff;border-color:var(--acc);}
+.fchip.op.on{background:var(--cop);border-color:var(--cop);}
+.fchip.af.on{background:var(--caf);border-color:var(--caf);}
+.fchip.ge.on{background:var(--cge);border-color:var(--cge);}
+.fsep{width:1px;height:16px;background:var(--brd2);margin:0 4px;flex-shrink:0;}
+.sort-sel{height:26px;border:1px solid var(--brd2);border-radius:20px;font-size:11px;font-family:inherit;background:none;color:var(--tx2);padding:0 8px;cursor:pointer;}
+.sort-sel:focus{outline:none;}
+
+/* VIEWS */
+.view{display:none;flex:1;overflow:hidden;flex-direction:column;}
+.view.active{display:flex;}
+
+/* BOARD */
+.board-wrap{flex:1;overflow-x:auto;overflow-y:hidden;padding:12px 12px 0;}
+.board{display:grid;grid-template-columns:repeat(4,minmax(230px,1fr));gap:12px;height:100%;min-width:840px;align-items:start;}
+.col{background:var(--sur2);border-radius:var(--rad);display:flex;flex-direction:column;max-height:calc(100vh - 164px);}
+.col-head{padding:10px 12px 8px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--brd);flex-shrink:0;}
+.pip{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.col-name{font-size:12px;font-weight:600;flex:1;}
+.cnt{font-size:11px;font-weight:600;padding:1px 7px;border-radius:20px;}
+.col-add{width:20px;height:20px;border:none;background:rgba(0,0,0,0.07);border-radius:4px;cursor:pointer;font-size:14px;color:var(--tx2);display:flex;align-items:center;justify-content:center;line-height:1;}
+.col-add:hover{background:rgba(0,0,0,0.13);}
+.ws-leg{display:flex;gap:4px;padding:5px 10px;border-bottom:1px solid var(--brd);flex-shrink:0;flex-wrap:wrap;}
+.wsp{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;}
+.wsp.op{background:var(--copb);color:var(--cop);}
+.wsp.af{background:var(--cafb);color:var(--caf);}
+.wsp.ge{background:var(--cgeb);color:var(--cge);}
+.col-body{padding:7px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:6px;}
+.col-empty{font-size:11px;color:var(--tx3);text-align:center;padding:18px 8px;}
+#cc1 .pip{background:var(--c1);}#cc1 .cnt{background:var(--c1b);color:var(--c1);}
+#cc2 .pip{background:var(--c2);}#cc2 .cnt{background:var(--c2b);color:var(--c2);}
+#cc3 .pip{background:var(--c3);}#cc3 .cnt{background:var(--c3b);color:var(--c3);}
+#cc4 .pip{background:var(--c4);}#cc4 .cnt{background:var(--c4b);color:var(--c4);}
+
+/* CARD */
+.card{background:var(--sur);border:1px solid var(--brd);border-radius:var(--rads);padding:9px 9px 8px;cursor:pointer;position:relative;overflow:hidden;transition:box-shadow .12s;}
+.card:hover{box-shadow:0 3px 12px rgba(0,0,0,0.10);}
+.cbar{position:absolute;left:0;top:0;bottom:0;width:3px;}
+.cklant{font-size:13px;font-weight:600;padding-left:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;}
+.coms{font-size:11px;color:var(--tx2);padding-left:5px;margin-bottom:5px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.ccodes{display:flex;gap:4px;padding-left:5px;margin-bottom:5px;flex-wrap:wrap;}
+.code-off{font-size:10px;font-weight:600;padding:2px 5px;border-radius:4px;background:var(--c3b);color:var(--c3);font-family:monospace;}
+.code-ord{font-size:10px;font-weight:600;padding:2px 5px;border-radius:4px;background:var(--c4b);color:var(--c4);font-family:monospace;}
+.cmeta{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding-left:5px;}
+.bdg{font-size:10px;font-weight:500;padding:2px 6px;border-radius:20px;}
+.bdg-d{background:var(--sur2);color:var(--tx2);}
+.bdg-ov{background:var(--redb);color:var(--red);}
+.bdg-so{background:var(--ambb);color:var(--amb);}
+.bdg-ws{font-size:10px;font-weight:600;padding:2px 6px;border-radius:20px;}
+.bdg-ws.op{background:var(--copb);color:var(--cop);}
+.bdg-ws.af{background:var(--cafb);color:var(--caf);}
+.bdg-ws.ge{background:var(--cgeb);color:var(--cge);}
+.curen{font-size:10px;color:var(--tx3);padding-left:5px;margin-top:3px;}
+
+/* Label tag on card */
+.clabel{display:inline-block;font-size:10px;font-weight:600;padding:1px 7px;border-radius:20px;margin-left:5px;margin-bottom:4px;}
+
+/* Medewerker badge */
+.cmedewerker{font-size:10px;color:var(--tx3);padding-left:5px;margin-top:2px;}
+
+/* Move buttons */
+.card-move{display:flex;gap:3px;padding-left:5px;margin-top:6px;}
+.card-move button{padding:3px 8px;font-size:11px;border:1px solid var(--brd2);background:var(--sur2);color:var(--tx2);border-radius:4px;cursor:pointer;font-family:inherit;line-height:1.4;}
+.card-move button:hover{background:var(--acc);color:#fff;border-color:var(--acc);}
+.card-move button:active{transform:scale(0.96);}
+
+/* STATUS BAR */
+.sbar{background:var(--sur);border-top:1px solid var(--brd);padding:5px 16px;display:flex;gap:16px;font-size:11px;color:var(--tx3);flex-shrink:0;flex-wrap:wrap;}
+.sbar strong{color:var(--tx2);}
+
+/* WEEK VIEW */
+.week-wrap{flex:1;overflow-y:auto;padding:16px;}
+.week-title{font-size:18px;font-weight:500;margin-bottom:16px;letter-spacing:-.3px;}
+.week-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+.week-card{background:var(--sur);border:1px solid var(--brd);border-radius:var(--rad);padding:14px 16px;cursor:pointer;}
+.week-card:hover{box-shadow:0 3px 12px rgba(0,0,0,0.09);}
+.week-card-klant{font-size:14px;font-weight:600;margin-bottom:2px;}
+.week-card-oms{font-size:12px;color:var(--tx2);line-height:1.4;margin-bottom:8px;}
+.week-empty{font-size:13px;color:var(--tx3);text-align:center;padding:48px 24px;}
+
+/* ARCHIEF VIEW */
+.archief-wrap{flex:1;overflow-y:auto;padding:16px;}
+.archief-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.archief-header h2{font-size:18px;font-weight:500;letter-spacing:-.3px;flex:1;}
+.arch-search{height:34px;border:1px solid var(--brd2);border-radius:var(--rads);padding:0 10px;font-size:13px;font-family:inherit;background:var(--sur);color:var(--tx);width:240px;}
+.arch-search:focus{outline:none;border-color:var(--acc);}
+.arch-table{width:100%;border-collapse:collapse;background:var(--sur);border-radius:var(--rad);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.arch-table th{font-size:11px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;padding:10px 14px;text-align:left;border-bottom:1px solid var(--brd);background:var(--sur3);}
+.arch-table td{font-size:12px;padding:10px 14px;border-bottom:1px solid var(--brd);vertical-align:middle;}
+.arch-table tr:last-child td{border-bottom:none;}
+.arch-table tr:hover td{background:var(--sur3);cursor:pointer;}
+.arch-empty{font-size:13px;color:var(--tx3);text-align:center;padding:48px 24px;}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.42);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .16s;}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--sur);border-radius:var(--rad);width:500px;max-width:calc(100vw - 24px);max-height:92vh;overflow-y:auto;box-shadow:0 16px 50px rgba(0,0,0,0.22);transform:translateY(10px);transition:transform .16s;}
+.overlay.open .modal{transform:translateY(0);}
+.mhead{padding:14px 18px 12px;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center;}
+.mhead h2{font-size:14px;font-weight:600;}
+.mclose{width:26px;height:26px;border:none;background:none;cursor:pointer;font-size:20px;color:var(--tx3);border-radius:4px;line-height:1;font-family:inherit;}
+.mclose:hover{background:var(--sur2);}
+.mbody{padding:15px 18px;display:flex;flex-direction:column;gap:11px;}
+.mtabs{display:flex;border-bottom:1px solid var(--brd);margin:-15px -18px 14px;padding:0 18px;}
+.mtab{padding:10px 14px;font-size:12px;cursor:pointer;border:none;background:none;color:var(--tx2);font-family:inherit;border-bottom:2px solid transparent;}
+.mtab.active{color:var(--acc);border-bottom-color:var(--acc);font-weight:600;}
+.mtab-panel{display:none;}
+.mtab-panel.active{display:flex;flex-direction:column;gap:11px;}
+.f{display:flex;flex-direction:column;gap:4px;}
+.f label{font-size:11px;font-weight:500;color:var(--tx2);}
+.f.f-off label{color:var(--c3);}
+.f.f-ord label{color:var(--c4);}
+.f input,.f textarea,.f select{border:1px solid var(--brd2);border-radius:var(--rads);padding:8px 10px;font-size:13px;font-family:inherit;background:#FAFAF8;color:var(--tx);width:100%;}
+.f input:focus,.f textarea:focus,.f select:focus{outline:none;border-color:var(--acc);background:#fff;}
+.f textarea{resize:vertical;min-height:72px;line-height:1.5;}
+.f.f-off input{border-color:#BAE0F9;background:#F0F9FF;color:var(--c3);font-family:monospace;}
+.f.f-off input:focus{border-color:var(--c3);}
+.f.f-ord input{border-color:#A7F3D0;background:#F0FDF8;color:var(--c4);font-family:monospace;}
+.f.f-ord input:focus{border-color:var(--c4);}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ws-sec{border-top:1px solid var(--brd);padding-top:11px;display:none;}
+.ws-sec.vis{display:block;}
+.ws-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);margin-bottom:8px;}
+.ws-btns{display:flex;gap:7px;}
+.wsb{flex:1;padding:7px 4px;border-radius:var(--rads);border:1.5px solid transparent;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center;}
+.wsb.op{background:var(--copb);color:var(--cop);}
+.wsb.op.sel{border-color:var(--cop);}
+.wsb.af{background:var(--cafb);color:var(--caf);}
+.wsb.af.sel{border-color:var(--caf);}
+.wsb.ge{background:var(--cgeb);color:var(--cge);}
+.wsb.ge.sel{border-color:var(--cge);}
+
+/* LABEL PICKER */
+.label-picker{display:flex;gap:7px;flex-wrap:wrap;}
+.label-opt{width:26px;height:26px;border-radius:50%;border:2.5px solid transparent;cursor:pointer;transition:transform .1s;}
+.label-opt:hover{transform:scale(1.15);}
+.label-opt.sel{border-color:var(--tx);}
+.label-none{font-size:11px;color:var(--tx3);padding:4px 8px;border:1px solid var(--brd2);border-radius:20px;cursor:pointer;font-family:inherit;background:none;}
+.label-none:hover{background:var(--sur2);}
+
+/* UREN */
+.uren-log{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;}
+.uren-row{display:flex;align-items:center;gap:8px;background:var(--sur2);border-radius:var(--rads);padding:7px 10px;font-size:12px;}
+.uren-row .datum{color:var(--tx3);white-space:nowrap;min-width:80px;}
+.uren-row .omsch{flex:1;color:var(--tx2);}
+.uren-row .uren{font-weight:600;white-space:nowrap;}
+.uren-row .del-u{background:none;border:none;cursor:pointer;color:var(--tx3);font-size:13px;padding:0 2px;}
+.uren-row .del-u:hover{color:var(--red);}
+.uren-add{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.uren-add input{border:1px solid var(--brd2);border-radius:var(--rads);padding:7px 9px;font-size:12px;font-family:inherit;background:#FAFAF8;color:var(--tx);}
+.uren-add .ui-datum{width:120px;}
+.uren-add .ui-oms{flex:1;min-width:80px;}
+.uren-add .ui-u{width:65px;}
+.uren-add button{padding:7px 12px;background:var(--acc);color:#fff;border:none;border-radius:var(--rads);font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.uren-totaal{font-size:12px;color:var(--tx2);margin-top:4px;}
+.uren-totaal strong{color:var(--tx);}
+
+/* MODAL FOOTER */
+.mfoot{padding:11px 18px;border-top:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center;}
+.mfr{display:flex;gap:7px;}
+.bdel{padding:6px 12px;font-size:12px;background:none;border:1px solid #FECACA;color:var(--red);border-radius:var(--rads);cursor:pointer;font-family:inherit;}
+.bdel:hover{background:var(--redb);}
+.barch{padding:6px 12px;font-size:12px;background:none;border:1px solid var(--brd2);color:var(--tx2);border-radius:var(--rads);cursor:pointer;font-family:inherit;}
+.barch:hover{background:var(--sur2);}
+.bcan{padding:7px 14px;font-size:12px;background:none;border:1px solid var(--brd2);color:var(--tx2);border-radius:var(--rads);cursor:pointer;font-family:inherit;}
+.bcan:hover{background:var(--sur2);}
+.bsav{padding:7px 18px;font-size:12px;background:var(--acc);color:#fff;border:none;border-radius:var(--rads);cursor:pointer;font-weight:600;font-family:inherit;}
+.bsav:hover{opacity:.87;}
+mark{background:#FEF08A;border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="topbar-brand">WorkFlow</span>
+  <div class="search-wrap">
+    <svg class="si" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="zoek" type="text" placeholder="Zoek op klant, opdracht of medewerker…" oninput="q=this.value;render()">
+  </div>
+  <div class="topbar-right">
+    <button class="btn-top" onclick="exportCSV()">📋 Export</button>
+    <button class="btn-top" onclick="printOverzicht()">🖨 Print</button>
+    <button class="btn-top accent" onclick="openM(null)">+ Nieuwe aanvraag</button>
+  </div>
+</header>
+
+<nav class="navtabs">
+  <button class="navtab active" id="tab-board" onclick="showView('board')">Kanban <span class="nbdg" id="nb-board">0</span></button>
+  <button class="navtab" id="tab-week" onclick="showView('week')">Weekoverzicht <span class="nbdg" id="nb-week">0</span></button>
+  <button class="navtab" id="tab-archief" onclick="showView('archief')">Archief <span class="nbdg" id="nb-arch">0</span></button>
+</nav>
+
+<div class="filterbar" id="filterbar">
+  <span class="filter-lbl">Werkplaats:</span>
+  <button class="fchip on" id="fchip-all" onclick="setWsFilter('all',this)">Alle</button>
+  <button class="fchip op" onclick="setWsFilter('opgestart',this)">Opgestart</button>
+  <button class="fchip af" onclick="setWsFilter('afmontage',this)">Afmontage</button>
+  <button class="fchip ge" onclick="setWsFilter('gereed',this)">Gereed</button>
+  <div class="fsep"></div>
+  <span class="filter-lbl">Fase:</span>
+  <button class="fchip on" id="fchip-fase-all" onclick="setFaseFilter('all',this)">Alle</button>
+  <button class="fchip" onclick="setFaseFilter('aanvraag',this)">Aanvraag</button>
+  <button class="fchip" onclick="setFaseFilter('behandeling',this)">Behandeling</button>
+  <button class="fchip" onclick="setFaseFilter('offerte',this)">Offerte</button>
+  <button class="fchip" onclick="setFaseFilter('order',this)">Order</button>
+  <div class="fsep"></div>
+  <span class="filter-lbl">Sorteer:</span>
+  <select class="sort-sel" id="sort-sel" onchange="sortBy=this.value;render()">
+    <option value="datum">Datum aanvraag</option>
+    <option value="deadline">Deadline</option>
+    <option value="klant">Klant A–Z</option>
+  </select>
+  <div class="fsep"></div>
+  <span class="filter-lbl" id="label-filter-wrap">Label:</span>
+  <div id="label-filters"></div>
+</div>
+
+<!-- BOARD VIEW -->
+<div class="view active" id="view-board">
+  <div class="board-wrap">
+    <div class="board">
+      <div class="col" id="cc1"><div class="col-head"><div class="pip"></div><span class="col-name">Aanvraag</span><span class="cnt" id="cnt1">0</span><button class="col-add" onclick="openM(null,'aanvraag')">+</button></div><div class="col-body" id="b-aanvraag"></div></div>
+      <div class="col" id="cc2"><div class="col-head"><div class="pip"></div><span class="col-name">In behandeling</span><span class="cnt" id="cnt2">0</span><button class="col-add" onclick="openM(null,'behandeling')">+</button></div><div class="col-body" id="b-behandeling"></div></div>
+      <div class="col" id="cc3"><div class="col-head"><div class="pip"></div><span class="col-name">Offerte gemaakt</span><span class="cnt" id="cnt3">0</span><button class="col-add" onclick="openM(null,'offerte')">+</button></div><div class="col-body" id="b-offerte"></div></div>
+      <div class="col" id="cc4"><div class="col-head"><div class="pip"></div><span class="col-name">Order / Werkplaats</span><span class="cnt" id="cnt4">0</span><button class="col-add" onclick="openM(null,'order')">+</button></div><div class="ws-leg"><span class="wsp op">Opgestart</span><span class="wsp af">Afmontage</span><span class="wsp ge">Gereed</span></div><div class="col-body" id="b-order"></div></div>
+    </div>
+  </div>
+  <footer class="sbar">
+    <span>Open: <strong id="s-open">0</strong></span>
+    <span>Werkplaats: <strong id="s-ws">0</strong></span>
+    <span>Totaal uren: <strong id="s-uren">0</strong></span>
+    <span id="s-ovw" style="display:none">Verlopen: <strong id="s-ov" style="color:#B91C1C">0</strong></span>
+  </footer>
+</div>
+
+<!-- WEEK VIEW -->
+<div class="view" id="view-week">
+  <div class="week-wrap"><div class="week-title" id="week-title">Deze week</div><div class="week-grid" id="week-grid"></div></div>
+</div>
+
+<!-- ARCHIEF VIEW -->
+<div class="view" id="view-archief">
+  <div class="archief-wrap">
+    <div class="archief-header">
+      <h2>Archief</h2>
+      <input class="arch-search" type="text" id="arch-zoek" placeholder="Zoek in archief…" oninput="renderArchief()">
+    </div>
+    <div id="archief-content"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="ov" onclick="bgc(event)">
+  <div class="modal">
+    <div class="mhead"><h2 id="mtit">Nieuwe aanvraag</h2><button class="mclose" onclick="closeM()">×</button></div>
+    <div class="mbody">
+      <div class="mtabs">
+        <button class="mtab active" onclick="showMTab('basis',this)">Algemeen</button>
+        <button class="mtab" onclick="showMTab('notities',this)">Notities</button>
+        <button class="mtab" id="mtab-uren" onclick="showMTab('uren',this)" style="display:none">Uren</button>
+        <button class="mtab" id="mtab-ws" onclick="showMTab('ws',this)" style="display:none">Werkplaats</button>
+      </div>
+
+      <!-- ALGEMEEN -->
+      <div class="mtab-panel active" id="mpanel-basis">
+        <div class="f"><label>Klant *</label><input id="fk" type="text" placeholder="Naam klant of bedrijf"></div>
+        <div class="f"><label>Omschrijving werk</label><textarea id="fo" placeholder="Wat moet er gemaakt of gedaan worden?" rows="3"></textarea></div>
+        <div class="f2">
+          <div class="f"><label>Datum aanvraag</label><input id="fa" type="date"></div>
+          <div class="f"><label>Deadline / leverdatum</label><input id="fd" type="date"></div>
+        </div>
+        <div class="f2">
+          <div class="f f-off"><label>Offerte code</label><input id="foff" type="text" placeholder="bijv. OFF-242"></div>
+          <div class="f f-ord"><label>Order nummer</label><input id="ford" type="text" placeholder="bijv. ORD-1043"></div>
+        </div>
+        <div class="f2">
+          <div class="f">
+            <label>Fase</label>
+            <select id="fs" onchange="togws()">
+              <option value="aanvraag">Aanvraag</option>
+              <option value="behandeling">In behandeling</option>
+              <option value="offerte">Offerte gemaakt</option>
+              <option value="order">Order</option>
+            </select>
+          </div>
+          <div class="f">
+            <label>Medewerker</label>
+            <input id="fmed" type="text" placeholder="Naam medewerker" list="med-list">
+            <datalist id="med-list"></datalist>
+          </div>
+        </div>
+        <div class="f">
+          <label>Label</label>
+          <div class="label-picker" id="label-picker"></div>
+        </div>
+      </div>
+
+      <!-- NOTITIES -->
+      <div class="mtab-panel" id="mpanel-notities">
+        <div class="f"><label>Notities / opmerkingen</label><textarea id="fnot" placeholder="Bijzonderheden, afspraken met klant, materiaalwensen…" rows="8"></textarea></div>
+      </div>
+
+      <!-- UREN -->
+      <div class="mtab-panel" id="mpanel-uren">
+        <div class="uren-log" id="uren-log"></div>
+        <div class="uren-totaal" id="uren-totaal"></div>
+        <div class="uren-add">
+          <input class="ui-datum" type="date" id="u-datum">
+          <input class="ui-oms" type="text" id="u-oms" placeholder="Omschrijving">
+          <input class="ui-u" type="number" id="u-uren" placeholder="Uren" min="0.5" step="0.5">
+          <button onclick="addUren()">+ Voeg toe</button>
+        </div>
+      </div>
+
+      <!-- WERKPLAATS -->
+      <div class="mtab-panel" id="mpanel-ws">
+        <div class="ws-sec vis">
+          <div class="ws-lbl">Werkplaats status</div>
+          <div class="ws-btns">
+            <button type="button" class="wsb op" onclick="selws('opgestart')">Opgestart</button>
+            <button type="button" class="wsb af" onclick="selws('afmontage')">Afmontage</button>
+            <button type="button" class="wsb ge" onclick="selws('gereed')">Gereed</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mfoot">
+      <div style="display:flex;gap:7px;">
+        <button class="bdel" id="bdel" style="display:none" onclick="delR()">Verwijderen</button>
+        <button class="barch" id="barch" style="display:none" onclick="archiveer()">📦 Archiveer</button>
+        <button class="barch" id="bunarch" style="display:none" onclick="unarchiveer()">↩ Terugzetten</button>
+        <button class="barch" id="bprint" style="display:none" onclick="printKaart()">🖨 Print</button>
+      </div>
+      <div class="mfr">
+        <button class="bcan" onclick="closeM()">Annuleren</button>
+        <button class="bsav" onclick="saveR()">Opslaan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   CONSTANTS & STATE
+══════════════════════════════════════════ */
+const KEY = 'workflow_v2';
+const STAGES = ['aanvraag','behandeling','offerte','order'];
+const STAGE_LABELS = {aanvraag:'Aanvraag',behandeling:'Behandeling',offerte:'Offerte',order:'Order'};
+const SC = {aanvraag:'#5B4FCF',behandeling:'#B45309',offerte:'#0369A1',order:'#047857'};
+const WL = {opgestart:['op','Opgestart'],afmontage:['af','Afmontage'],gereed:['ge','Gereed']};
+const SL = {aanvraag:'Aanvraag',behandeling:'In behandeling',offerte:'Offerte gemaakt',order:'Order'};
+
+// Label colour palette
+const LABELS = [
+  {id:'rood',  color:'#E24B4A', bg:'#FCEBEB'},
+  {id:'oranje',color:'#D97706', bg:'#FEF3C7'},
+  {id:'groen', color:'#059669', bg:'#D1FAE5'},
+  {id:'blauw', color:'#2563EB', bg:'#DBEAFE'},
+  {id:'paars', color:'#7C3AED', bg:'#EDE9FE'},
+  {id:'roze',  color:'#DB2777', bg:'#FCE7F3'},
+  {id:'grijs', color:'#6B7280', bg:'#F3F4F6'},
+];
+
+let recs=[], editId=null, wsv=null;
+let q='', curView='board', wsFilter='all', faseFilter='all', sortBy='datum', labelFilter='all';
+let curLabel = null; // label being edited in modal
+
+/* ══════════════════════════════════════════
+   INIT & STORAGE
+══════════════════════════════════════════ */
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+function dn(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function tod(){ return new Date().toISOString().slice(0,10); }
+
+function initData(){
+  try{ const r=localStorage.getItem(KEY); if(r) recs=JSON.parse(r); }catch(e){}
+  if(!recs.length){
+    recs=[
+      {id:uid(),klant:'Fam. De Vries',oms:'2x binnendeur plaatsen woonkamer–keuken',ad:dn(-5),dl:dn(14),s:'aanvraag',off:'',ord:'',ws:null,notities:'Klant wil gegronde deuren, lichte kleur.',uren:[],arch:false,label:'blauw',medewerker:'Jan'},
+      {id:uid(),klant:'Bakkerij Jansen',oms:'Kozijnen vervangen voorgevel, 3 ramen',ad:dn(-8),dl:dn(10),s:'behandeling',off:'',ord:'',ws:null,notities:'',uren:[],arch:false,label:'oranje',medewerker:'Pieter'},
+      {id:uid(),klant:'VvE Blokstraat 4',oms:'Buitenkozijnen schilderen, 12 stuks',ad:dn(-12),dl:dn(7),s:'offerte',off:'OFF-241',ord:'',ws:null,notities:'',uren:[],arch:false,label:'grijs',medewerker:''},
+      {id:uid(),klant:'Café De Hoek',oms:'Nieuwe entree met dubbele glasdeuren',ad:dn(-20),dl:dn(-2),s:'offerte',off:'OFF-238',ord:'',ws:null,notities:'',uren:[],arch:false,label:'rood',medewerker:'Jan'},
+      {id:uid(),klant:'Nieuwbouw Merelhof 4',oms:'Maatwerk keuken incl. kastenwand',ad:dn(-30),dl:dn(21),s:'order',off:'OFF-231',ord:'ORD-1042',ws:'opgestart',notities:'Fronten binnen.',uren:[{id:uid(),datum:dn(-3),oms:'Opmeten',u:4},{id:uid(),datum:dn(-1),oms:'Zagen',u:6}],arch:false,label:'groen',medewerker:'Pieter'},
+      {id:uid(),klant:'R. Smit Renovatie',oms:'Trap vernieuwen, eiken treden',ad:dn(-45),dl:dn(5),s:'order',off:'OFF-219',ord:'ORD-1038',ws:'afmontage',notities:'Spijlen slijpen.',uren:[{id:uid(),datum:dn(-10),oms:'Zaagwerk',u:8}],arch:false,label:'paars',medewerker:'Jan'},
+    ];
+    save();
+  }
+  recs = recs.map(r=>({notities:'',uren:[],arch:false,label:null,medewerker:'',...r}));
+  render();
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(recs)); }
+
+/* ══════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════ */
+function dlbl(dl){
+  if(!dl) return null;
+  const d=Math.round((new Date(dl)-new Date(tod()))/86400000);
+  if(d<0)  return {t:Math.abs(d)+'d verlopen',c:'bdg-ov'};
+  if(d===0) return {t:'Vandaag',c:'bdg-so'};
+  if(d<=5)  return {t:'Over '+d+'d',c:'bdg-so'};
+  return {t:new Date(dl+'T00:00:00').toLocaleDateString('nl-NL',{day:'numeric',month:'short'}),c:'bdg-d'};
+}
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function hlq(s){
+  if(!q) return esc(s);
+  return esc(s).replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');
+}
+function totalUren(r){ return (r.uren||[]).reduce((s,u)=>s+(+u.u||0),0); }
+function getLbl(id){ return LABELS.find(l=>l.id===id)||null; }
+
+function sortRecs(arr){
+  return [...arr].sort((a,b)=>{
+    if(sortBy==='deadline'){
+      if(!a.dl && !b.dl) return 0;
+      if(!a.dl) return 1;
+      if(!b.dl) return -1;
+      return a.dl.localeCompare(b.dl);
+    }
+    if(sortBy==='klant') return (a.klant||'').localeCompare(b.klant||'');
+    return (b.ad||'').localeCompare(a.ad||''); // datum desc
+  });
+}
+
+/* ══════════════════════════════════════════
+   VIEW SWITCHING
+══════════════════════════════════════════ */
+function showView(v){
+  curView=v;
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.navtab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('tab-'+v).classList.add('active');
+  document.getElementById('filterbar').style.display = v==='board' ? '' : 'none';
+  render();
+}
+
+function setWsFilter(v,btn){
+  wsFilter=v;
+  document.querySelectorAll('.fchip[id^=fchip]').forEach(b=>{ if(!b.id.includes('fase')) b.classList.remove('on'); });
+  document.getElementById('fchip-all').classList.remove('on');
+  btn.classList.add('on');
+  render();
+}
+function setFaseFilter(v,btn){
+  faseFilter=v;
+  document.querySelectorAll('[id^=fchip-fase]').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  render();
+}
+
+/* ══════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════ */
+function render(){
+  if(curView==='board') renderBoard();
+  else if(curView==='week') renderWeek();
+  else renderArchief();
+
+  // nav badges
+  const active = recs.filter(r=>!r.arch);
+  document.getElementById('nb-board').textContent = active.length;
+  const today=tod(), weekEnd=dn(7);
+  document.getElementById('nb-week').textContent = active.filter(r=>r.dl&&r.dl>=today&&r.dl<=weekEnd).length;
+  document.getElementById('nb-arch').textContent  = recs.filter(r=>r.arch).length;
+
+  // status bar
+  document.getElementById('s-open').textContent = active.filter(r=>r.s!=='order').length;
+  document.getElementById('s-ws').textContent   = active.filter(r=>r.s==='order').length;
+  document.getElementById('s-uren').textContent = active.filter(r=>r.s==='order').reduce((s,r)=>s+totalUren(r),0)+'u';
+  const ov = active.filter(r=>r.dl&&r.dl<today&&r.s!=='order').length;
+  document.getElementById('s-ov').textContent = ov;
+  document.getElementById('s-ovw').style.display = ov ? '' : 'none';
+
+  // label filter chips
+  renderLabelFilters();
+
+  // medewerker datalist
+  const meds = [...new Set(recs.map(r=>r.medewerker).filter(Boolean))];
+  document.getElementById('med-list').innerHTML = meds.map(m=>`<option value="${esc(m)}">`).join('');
+}
+
+function renderLabelFilters(){
+  const usedLabels = [...new Set(recs.filter(r=>!r.arch&&r.label).map(r=>r.label))];
+  const wrap = document.getElementById('label-filters');
+  if(!usedLabels.length){ wrap.innerHTML=''; return; }
+  wrap.innerHTML = `<button class="fchip ${labelFilter==='all'?'on':''}" onclick="labelFilter='all';render()">Alle</button>`
+    + usedLabels.map(lid=>{
+        const lb = getLbl(lid);
+        if(!lb) return '';
+        return `<button class="fchip ${labelFilter===lid?'on':''}" onclick="labelFilter='${lid}';render()" style="${labelFilter===lid?`background:${lb.color};border-color:${lb.color};`:''}">${lb.id.charAt(0).toUpperCase()+lb.id.slice(1)}</button>`;
+      }).join('');
+}
+
+function renderBoard(){
+  const today = tod();
+  let fil = recs.filter(r=>!r.arch);
+  if(q) fil = fil.filter(r=>
+    r.klant.toLowerCase().includes(q.toLowerCase()) ||
+    r.oms.toLowerCase().includes(q.toLowerCase()) ||
+    (r.medewerker||'').toLowerCase().includes(q.toLowerCase())
+  );
+  if(wsFilter!=='all') fil = recs.filter(r=>!r.arch&&r.s==='order'&&r.ws===wsFilter);
+  if(faseFilter!=='all') fil = fil.filter(r=>r.s===faseFilter);
+  if(labelFilter!=='all') fil = fil.filter(r=>r.label===labelFilter);
+  fil = sortRecs(fil);
+
+  const cols=[{s:'aanvraag',b:'b-aanvraag',c:'cnt1'},{s:'behandeling',b:'b-behandeling',c:'cnt2'},{s:'offerte',b:'b-offerte',c:'cnt3'},{s:'order',b:'b-order',c:'cnt4'}];
+  cols.forEach(({s,b,c})=>{
+    let items = fil.filter(r=>r.s===s);
+    if(wsFilter!=='all'&&s!=='order'){
+      document.getElementById(c).textContent=0;
+      document.getElementById(b).innerHTML='<div class="col-empty">Filter actief</div>';
+      return;
+    }
+    document.getElementById(c).textContent = items.length;
+    const body = document.getElementById(b);
+    if(!items.length){ body.innerHTML='<div class="col-empty">Niets hier</div>'; return; }
+
+    body.innerHTML = items.map(r=>{
+      const dl  = dlbl(r.dl);
+      const dlb = dl ? `<span class="bdg ${dl.c}">📅 ${dl.t}</span>` : '';
+      const wsb = r.s==='order'&&r.ws&&WL[r.ws] ? `<span class="bdg bdg-ws ${WL[r.ws][0]}">${WL[r.ws][1]}</span>` : '';
+      const codes = (r.off||r.ord) ? `<div class="ccodes">${r.off?`<span class="code-off">${esc(r.off)}</span>`:''}${r.ord?`<span class="code-ord">${esc(r.ord)}</span>`:''}</div>` : '';
+      const tu = totalUren(r);
+      const stageIdx = STAGES.indexOf(r.s);
+      const prevS = stageIdx>0 ? STAGES[stageIdx-1] : null;
+      const nextS = stageIdx<STAGES.length-1 ? STAGES[stageIdx+1] : null;
+      const lb = getLbl(r.label);
+      const lbTag = lb ? `<span class="clabel" style="background:${lb.bg};color:${lb.color}">${lb.id.charAt(0).toUpperCase()+lb.id.slice(1)}</span>` : '';
+      const medTag = r.medewerker ? `<div class="cmedewerker">👤 ${esc(r.medewerker)}</div>` : '';
+
+      return `<div class="card" data-id="${r.id}" onclick="openM('${r.id}')">
+        <div class="cbar" style="background:${SC[r.s]}"></div>
+        <div class="cklant">${hlq(r.klant)}${r.notities?'<span style="font-size:9px;color:#A09D90;margin-left:4px">💬</span>':''}</div>
+        ${lbTag}
+        <div class="coms">${hlq(r.oms)}</div>
+        ${codes}
+        <div class="cmeta">${dlb}${wsb}</div>
+        ${medTag}
+        ${tu>0?`<div class="curen">⏱ ${tu}u</div>`:''}
+        <div class="card-move">
+          ${prevS?`<button onclick="event.stopPropagation();moveCard('${r.id}','${prevS}')">← ${STAGE_LABELS[prevS]}</button>`:''}
+          ${nextS?`<button onclick="event.stopPropagation();moveCard('${r.id}','${nextS}')">${STAGE_LABELS[nextS]} →</button>`:''}
+        </div>
+      </div>`;
+    }).join('');
+  });
+}
+
+function renderWeek(){
+  const today=tod(), weekEnd=dn(7);
+  const items = sortRecs(recs.filter(r=>!r.arch&&r.dl&&r.dl>=today&&r.dl<=weekEnd));
+  const d1=new Date(today+'T00:00:00'), d2=new Date(weekEnd+'T00:00:00');
+  document.getElementById('week-title').textContent =
+    `Deadlines deze week — ${d1.toLocaleDateString('nl-NL',{day:'numeric',month:'long'})} t/m ${d2.toLocaleDateString('nl-NL',{day:'numeric',month:'long'})}`;
+  const grid = document.getElementById('week-grid');
+  if(!items.length){ grid.innerHTML='<div class="week-empty">Geen deadlines deze week.</div>'; return; }
+  grid.innerHTML = items.map(r=>{
+    const dl  = dlbl(r.dl);
+    const ws  = r.s==='order'&&r.ws&&WL[r.ws] ? `<span class="bdg bdg-ws ${WL[r.ws][0]}">${WL[r.ws][1]}</span>` : '';
+    const lb  = getLbl(r.label);
+    const lbTag = lb ? `<span class="clabel" style="background:${lb.bg};color:${lb.color}">${lb.id.charAt(0).toUpperCase()+lb.id.slice(1)}</span>` : '';
+    return `<div class="week-card" onclick="openM('${r.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+        <div><div class="week-card-klant">${esc(r.klant)}</div><div style="font-size:11px;color:${SC[r.s]};font-weight:600;margin-top:1px">${SL[r.s]}</div></div>
+        ${dl?`<span class="bdg ${dl.c}">📅 ${dl.t}</span>`:''}
+      </div>
+      <div class="week-card-oms">${esc(r.oms)}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+        ${r.off?`<span class="code-off">${esc(r.off)}</span>`:''}
+        ${r.ord?`<span class="code-ord">${esc(r.ord)}</span>`:''}
+        ${ws}${lbTag}
+        ${r.medewerker?`<span style="font-size:10px;color:var(--tx3)">👤 ${esc(r.medewerker)}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderArchief(){
+  const aq = (document.getElementById('arch-zoek')||{}).value||'';
+  let items = recs.filter(r=>r.arch);
+  if(aq) items = items.filter(r=>
+    r.klant.toLowerCase().includes(aq.toLowerCase()) ||
+    r.oms.toLowerCase().includes(aq.toLowerCase()) ||
+    (r.off||'').toLowerCase().includes(aq.toLowerCase()) ||
+    (r.ord||'').toLowerCase().includes(aq.toLowerCase()) ||
+    (r.medewerker||'').toLowerCase().includes(aq.toLowerCase())
+  );
+  items = sortRecs(items);
+  const cont = document.getElementById('archief-content');
+  if(!items.length){ cont.innerHTML='<div class="arch-empty">'+(aq?'Geen resultaten voor "'+esc(aq)+'"':'Archief is leeg.')+'</div>'; return; }
+  cont.innerHTML = `<table class="arch-table">
+    <thead><tr><th>Klant</th><th>Omschrijving</th><th>Fase</th><th>Codes</th><th>Medewerker</th><th>Deadline</th></tr></thead>
+    <tbody>${items.map(r=>{
+      const lb = getLbl(r.label);
+      return `<tr onclick="openM('${r.id}')">
+        <td><strong>${esc(r.klant)}</strong>${lb?`<span class="clabel" style="background:${lb.bg};color:${lb.color};margin-left:6px">${lb.id.charAt(0).toUpperCase()+lb.id.slice(1)}</span>`:''}</td>
+        <td style="color:var(--tx2)">${esc(r.oms)}</td>
+        <td style="font-size:11px;font-weight:600;color:${SC[r.s]}">${SL[r.s]}</td>
+        <td>${r.off?`<span class="code-off">${esc(r.off)}</span> `:''} ${r.ord?`<span class="code-ord">${esc(r.ord)}</span>`:''}</td>
+        <td style="color:var(--tx2)">${esc(r.medewerker||'—')}</td>
+        <td style="color:var(--tx3);white-space:nowrap">${r.dl||'—'}</td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+/* ══════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════ */
+function showMTab(t,btn){
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.mtab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('mpanel-'+t).classList.add('active');
+  if(t==='uren') renderUrenLog();
+}
+
+function renderLabelPicker(){
+  const wrap = document.getElementById('label-picker');
+  wrap.innerHTML = `<button class="label-none ${!curLabel?'sel':''}" onclick="curLabel=null;renderLabelPicker()">Geen</button>`
+    + LABELS.map(lb=>`<div class="label-opt ${curLabel===lb.id?'sel':''}" style="background:${lb.color}" title="${lb.id}" onclick="curLabel='${lb.id}';renderLabelPicker()"></div>`).join('');
+}
+
+function openM(id, defS){
+  editId = id||null; wsv = null; curLabel = null;
+  // reset tabs
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.mtab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelector('.mtab').classList.add('active');
+  document.getElementById('mpanel-basis').classList.add('active');
+
+  if(id){
+    const r = recs.find(r=>r.id===id);
+    document.getElementById('mtit').textContent = 'Bewerken';
+    document.getElementById('fk').value    = r.klant||'';
+    document.getElementById('fo').value    = r.oms||'';
+    document.getElementById('fa').value    = r.ad||'';
+    document.getElementById('fd').value    = r.dl||'';
+    document.getElementById('foff').value  = r.off||'';
+    document.getElementById('ford').value  = r.ord||'';
+    document.getElementById('fs').value    = r.s;
+    document.getElementById('fnot').value  = r.notities||'';
+    document.getElementById('fmed').value  = r.medewerker||'';
+    wsv = r.ws||null; curLabel = r.label||null;
+    document.getElementById('bdel').style.display   = '';
+    document.getElementById('bprint').style.display = '';
+    document.getElementById('barch').style.display   = r.arch ? 'none' : '';
+    document.getElementById('bunarch').style.display = r.arch ? '' : 'none';
+    document.getElementById('mtab-uren').style.display = r.s==='order' ? '' : 'none';
+    document.getElementById('mtab-ws').style.display   = r.s==='order' ? '' : 'none';
+    renderUrenLog();
+  } else {
+    document.getElementById('mtit').textContent = 'Nieuwe aanvraag';
+    ['fk','fo','foff','ford','fnot','fmed'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('fa').value = tod();
+    document.getElementById('fd').value = '';
+    document.getElementById('fs').value = defS||'aanvraag';
+    wsv = null;
+    ['bdel','barch','bunarch','bprint'].forEach(i=>document.getElementById(i).style.display='none');
+    document.getElementById('mtab-uren').style.display = 'none';
+    document.getElementById('mtab-ws').style.display   = 'none';
+  }
+  document.getElementById('u-datum').value = tod();
+  togws(); renderLabelPicker();
+  document.getElementById('ov').classList.add('open');
+  setTimeout(()=>document.getElementById('fk').focus(), 60);
+}
+
+function closeM(){ document.getElementById('ov').classList.remove('open'); editId=null; }
+function bgc(e){ if(e.target.id==='ov') closeM(); }
+
+function togws(){
+  const s = document.getElementById('fs').value;
+  if(!editId){
+    document.getElementById('mtab-uren').style.display = s==='order' ? '' : 'none';
+    document.getElementById('mtab-ws').style.display   = s==='order' ? '' : 'none';
+  }
+  if(s==='order' && !wsv) wsv='opgestart';
+  if(s!=='order') wsv=null;
+  uwb();
+}
+function selws(v){ wsv=v; uwb(); }
+function uwb(){
+  document.querySelectorAll('.wsb').forEach(b=>{
+    const m={op:'opgestart',af:'afmontage',ge:'gereed'};
+    const k = Object.keys(m).find(k=>b.classList.contains(k));
+    b.classList.toggle('sel', m[k]===wsv);
+  });
+}
+
+function saveR(){
+  const klant = (document.getElementById('fk').value||'').trim();
+  if(!klant){ document.getElementById('fk').style.borderColor='#EF4444'; document.getElementById('fk').focus(); return; }
+  document.getElementById('fk').style.borderColor='';
+  const s = document.getElementById('fs').value;
+  const data = {
+    klant, oms:(document.getElementById('fo').value||'').trim(),
+    ad:document.getElementById('fa').value, dl:document.getElementById('fd').value,
+    off:(document.getElementById('foff').value||'').trim(), ord:(document.getElementById('ford').value||'').trim(),
+    notities:(document.getElementById('fnot').value||'').trim(),
+    medewerker:(document.getElementById('fmed').value||'').trim(),
+    label: curLabel,
+    s, ws: s==='order'?(wsv||'opgestart'):null
+  };
+  if(editId){ const i=recs.findIndex(r=>r.id===editId); recs[i]={...recs[i],...data}; }
+  else { recs.unshift({id:uid(), uren:[], arch:false, ...data}); }
+  save(); render(); closeM();
+}
+
+function delR(){
+  const r=recs.find(r=>r.id===editId);
+  if(!confirm('Verwijder "'+r?.klant+'"?')) return;
+  recs=recs.filter(r=>r.id!==editId);
+  save(); render(); closeM();
+}
+function archiveer(){ const r=recs.find(r=>r.id===editId); if(r){ r.arch=true; save(); render(); closeM(); } }
+function unarchiveer(){ const r=recs.find(r=>r.id===editId); if(r){ r.arch=false; save(); render(); closeM(); } }
+
+/* ══════════════════════════════════════════
+   UREN
+══════════════════════════════════════════ */
+function renderUrenLog(){
+  if(!editId) return;
+  const r = recs.find(r=>r.id===editId); if(!r) return;
+  const log = document.getElementById('uren-log');
+  const tot = document.getElementById('uren-totaal');
+  if(!r.uren||!r.uren.length){ log.innerHTML='<div style="font-size:12px;color:var(--tx3);padding:8px 0">Nog geen uren.</div>'; tot.innerHTML=''; return; }
+  log.innerHTML = r.uren.map(u=>`<div class="uren-row">
+    <span class="datum">${u.datum||''}</span>
+    <span class="omsch">${esc(u.oms||'—')}</span>
+    <span class="uren">${u.u}u</span>
+    <button class="del-u" onclick="delUren('${u.id}')">✕</button>
+  </div>`).join('');
+  tot.innerHTML = `Totaal: <strong>${totalUren(r)}u</strong>`;
+}
+function addUren(){
+  if(!editId) return;
+  const u = parseFloat(document.getElementById('u-uren').value);
+  if(!u||u<=0) return;
+  const r = recs.find(r=>r.id===editId);
+  if(!r.uren) r.uren=[];
+  r.uren.push({id:uid(), datum:document.getElementById('u-datum').value, oms:document.getElementById('u-oms').value.trim(), u});
+  document.getElementById('u-oms').value=''; document.getElementById('u-uren').value='';
+  save(); renderUrenLog(); render();
+}
+function delUren(uid_){
+  if(!editId) return;
+  const r=recs.find(r=>r.id===editId);
+  r.uren=(r.uren||[]).filter(u=>u.id!==uid_);
+  save(); renderUrenLog(); render();
+}
+
+/* ══════════════════════════════════════════
+   MOVE CARD
+══════════════════════════════════════════ */
+function moveCard(id, targetStage){
+  const r=recs.find(r=>r.id===id); if(!r) return;
+  r.s=targetStage;
+  if(targetStage==='order'&&!r.ws) r.ws='opgestart';
+  if(targetStage!=='order') r.ws=null;
+  save(); render();
+}
+
+/* ══════════════════════════════════════════
+   PRINT & EXPORT
+══════════════════════════════════════════ */
+function printKaart(){
+  if(!editId) return;
+  const r=recs.find(r=>r.id===editId); if(!r) return;
+  const tu=totalUren(r);
+  const lb=getLbl(r.label);
+  const w=window.open('','_blank','width=700,height=900');
+  w.document.write(`<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>Werkopdracht — ${r.klant}</title>
+  <style>body{font-family:system-ui,sans-serif;padding:32px;max-width:680px;color:#1C1A14;}h1{font-size:22px;font-weight:500;margin-bottom:4px;}.sub{font-size:12px;color:#6A6758;margin-bottom:20px;}table{width:100%;border-collapse:collapse;margin-bottom:16px;}td{padding:8px 12px;border:1px solid #ddd;font-size:13px;}td:first-child{font-weight:600;color:#6A6758;width:140px;background:#f9f9f7;}.codes{display:flex;gap:8px;margin-bottom:16px;}.co{font-size:12px;font-weight:600;padding:3px 8px;border-radius:4px;font-family:monospace;}.co-off{background:#E0F2FE;color:#0369A1;}.co-ord{background:#D1FAE5;color:#047857;}.notities{background:#FAFAF8;border:1px solid #ddd;border-radius:6px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:16px;white-space:pre-wrap;}.uren-tbl{width:100%;border-collapse:collapse;}.uren-tbl th{font-size:11px;text-transform:uppercase;color:#A09D90;text-align:left;padding:6px 10px;border-bottom:2px solid #ddd;}.uren-tbl td{font-size:12px;padding:7px 10px;border-bottom:1px solid #eee;}.footer{margin-top:24px;padding-top:10px;border-top:1px solid #ddd;font-size:11px;color:#A09D90;display:flex;justify-content:space-between;}@media print{@page{margin:15mm;}}</style>
+  </head><body>
+  <h1>${r.klant}</h1>
+  <div class="sub">Werkopdracht — ${new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})}</div>
+  ${(r.off||r.ord)?`<div class="codes">${r.off?`<span class="co co-off">${r.off}</span>`:''} ${r.ord?`<span class="co co-ord">${r.ord}</span>`:''}</div>`:''}
+  <table>
+    <tr><td>Omschrijving</td><td>${r.oms||'—'}</td></tr>
+    <tr><td>Fase</td><td>${SL[r.s]}</td></tr>
+    ${r.s==='order'&&r.ws?`<tr><td>Werkplaats</td><td>${WL[r.ws][1]}</td></tr>`:''}
+    <tr><td>Datum aanvraag</td><td>${r.ad||'—'}</td></tr>
+    <tr><td>Deadline</td><td>${r.dl||'—'}</td></tr>
+    ${r.medewerker?`<tr><td>Medewerker</td><td>${r.medewerker}</td></tr>`:''}
+    ${lb?`<tr><td>Label</td><td><span style="background:${lb.bg};color:${lb.color};padding:2px 8px;border-radius:20px;font-size:12px;font-weight:600">${lb.id.charAt(0).toUpperCase()+lb.id.slice(1)}</span></td></tr>`:''}
+  </table>
+  ${r.notities?`<div style="font-size:12px;font-weight:600;color:#6A6758;margin-bottom:6px">Notities</div><div class="notities">${r.notities}</div>`:''}
+  ${(r.uren&&r.uren.length)?`<div style="font-size:12px;font-weight:600;color:#6A6758;margin-bottom:6px">Gewerkte uren (totaal: ${tu}u)</div><table class="uren-tbl"><thead><tr><th>Datum</th><th>Omschrijving</th><th>Uren</th></tr></thead><tbody>${r.uren.map(u=>`<tr><td>${u.datum}</td><td>${u.oms||'—'}</td><td>${u.u}u</td></tr>`).join('')}</tbody></table>`:'' }
+  <div class="footer"><span>WorkFlow</span><span>${r.klant}</span></div>
+  <script>window.onload=()=>window.print();<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+function printOverzicht(){
+  const actief = sortRecs(recs.filter(r=>!r.arch));
+  const today = tod();
+  const w = window.open('','_blank','width=900,height=700');
+  w.document.write(`<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>Overzicht WorkFlow</title>
+  <style>body{font-family:system-ui,sans-serif;padding:28px;}h1{font-size:20px;font-weight:500;margin-bottom:4px;}.sub{font-size:12px;color:#6A6758;margin-bottom:16px;}table{width:100%;border-collapse:collapse;}th{font-size:10px;text-transform:uppercase;color:#A09D90;text-align:left;padding:8px 12px;border-bottom:2px solid #ddd;background:#f9f9f7;}td{font-size:12px;padding:8px 12px;border-bottom:1px solid #eee;}.co{font-size:10px;font-weight:600;padding:2px 5px;border-radius:3px;font-family:monospace;}.co-off{background:#E0F2FE;color:#0369A1;}.co-ord{background:#D1FAE5;color:#047857;}.ov{color:#B91C1C;font-weight:600;}@media print{@page{size:A4 landscape;margin:12mm;}}</style>
+  </head><body>
+  <h1>Overzicht — WorkFlow</h1>
+  <div class="sub">Afgedrukt ${new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})} — ${actief.length} actieve aanvragen</div>
+  <table><thead><tr><th>Klant</th><th>Omschrijving</th><th>Fase</th><th>Codes</th><th>Medewerker</th><th>Deadline</th><th>Status</th><th>Uren</th></tr></thead>
+  <tbody>${actief.map(r=>`<tr>
+    <td><strong>${r.klant}</strong></td>
+    <td style="color:#6A6758">${r.oms}</td>
+    <td style="font-weight:600;color:${SC[r.s]}">${SL[r.s]}</td>
+    <td>${r.off?`<span class="co co-off">${r.off}</span> `:''}${r.ord?`<span class="co co-ord">${r.ord}</span>`:''}</td>
+    <td>${r.medewerker||''}</td>
+    <td class="${r.dl&&r.dl<today?'ov':''}">${r.dl||'—'}</td>
+    <td>${r.s==='order'&&r.ws?WL[r.ws][1]:''}</td>
+    <td>${totalUren(r)>0?totalUren(r)+'u':''}</td>
+  </tr>`).join('')}</tbody></table>
+  <script>window.onload=()=>window.print();<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+function exportCSV(){
+  const actief = sortRecs(recs.filter(r=>!r.arch));
+  const rows=[['Klant','Omschrijving','Fase','Offerte code','Order nr','Aanvraag datum','Deadline','Werkplaats','Medewerker','Label','Uren','Notities']];
+  actief.forEach(r=>{
+    const tu=totalUren(r);
+    rows.push([r.klant,r.oms,SL[r.s],r.off||'',r.ord||'',r.ad||'',r.dl||'',r.s==='order'&&r.ws?WL[r.ws][1]:'',r.medewerker||'',r.label||'',tu>0?tu+'u':'',r.notities||'']);
+  });
+  const csv=rows.map(r=>r.map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='workflow_'+tod()+'.csv';
+  a.click();
+}
+
+/* ══════════════════════════════════════════
+   KEYBOARD
+══════════════════════════════════════════ */
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeM();
+  if((e.ctrlKey||e.metaKey)&&e.key==='n'){ e.preventDefault(); openM(null); }
+});
+
+initData();
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+</script>
+</body>
+</html>
